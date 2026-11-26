@@ -17,7 +17,7 @@ from pathlib import Path
 ROUNDS = ["## 1. 主提示词", "## 2. 第二轮：试玩修复", "## 3. 第三轮：上架打磨"]
 SECTIONS = ["目标", "平台与技术", "核心循环", "核心规则", "微创新", "参考资料", "开工流程", "自由发挥", "首版不做"]
 NAME_ALLOWED = ("目标", "参考资料")
-MAX_LENGTH = 3000  # Chinese characters + Latin words
+MAX_LENGTH = 5000  # Chinese characters + Latin words
 
 
 def prompt_length(text: str) -> int:
