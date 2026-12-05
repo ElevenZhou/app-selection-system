@@ -10,7 +10,7 @@ export const metadata = { title: "资源包中心" };
 const resourceGroups = [
   ["evidence", "证据库", "用户研究、市场数据、竞品拆解和验证记录", "1,342 条", "#ff8c68"],
   ["assets", "资源包", "功能模板、设计组件、增长素材和评估工具", "96 套", "#54d7a5"],
-  ["prompts", "提示库", "选品分析、构建规划和评审决策的 AI 协作指令", "128 条", "#6f9cff"],
+  ["prompts", "提示库", "选品分析、构建规划和评审决策的 AI 协作指令", "130 条", "#6f9cff"],
 ] as const;
 
 export default async function PackagesPage() {
