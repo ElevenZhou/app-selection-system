@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-type Active = "overview" | "reports" | "research" | "candidates" | "packages" | "ingest" | "selector" | "projects" | "prompts";
+type Active = "overview" | "reports" | "research" | "candidates" | "packages" | "schedule" | "ingest" | "selector" | "projects" | "prompts" | "production" | "game-registry" | "knowledge";
 
 // APP PORTFOLIO · 调查报告归档保留在 /research，不占用主导航
 const nav = [
@@ -12,6 +12,9 @@ const nav = [
   { id: "prompts", label: "提示词库", href: "/prompts" },
   { id: "ingest", label: "AI整理提交", href: "/ingest" },
   { id: "selector", label: "启动选品", href: "/selector" },
+  { id: "production", label: "游戏生产", href: "/production" },
+  { id: "game-registry", label: "游戏认领", href: "/game-registry" },
+  { id: "knowledge", label: "经验知识库", href: "/knowledge" },
 ] as const;
 
 export function AppShell({ active, children }: { active: Active; children: React.ReactNode }) {
