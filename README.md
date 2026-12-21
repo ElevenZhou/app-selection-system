@@ -232,6 +232,46 @@ outputs/scouting/YYYY-MM-DD-方向/
 
 完整规则见 [随时选品侦察技能使用与接入规范](docs/06-随时选品侦察技能使用与接入规范.md)。
 
+## AI Studio 游戏复刻提示词
+
+选中一个游戏后，可用项目内技能 `ai-studio-game-prompt` 生成一份可直接粘贴进 Google AI Studio（Build 模式）的复刻与微创新提示词。按需单独触发，不在选品时批量生成。
+
+```text
+Claude Code：/ai-studio-game-prompt Calm Sort
+Codex：      $ai-studio-game-prompt Calm Sort
+也可以直接说：给 Calm Sort 生成 AI Studio 提示词
+```
+
+它的价值是给 Gemini 一个**相对完整的第一次输入**：提示词只写方向和底线，其余交给 Gemini 自由发挥。
+
+**输入**
+- 选品项目名：读取 `02-routes/candidates.json` 与 `data/run-plans/` 的原始数据，不读模板展开的资料包文件。
+- 或任意游戏的商店链接。
+- 可附游戏截图，提高玩法准确度。
+
+**流程（两步确认）**
+1. 技能先研究原作（商店页、差评、YouTube 实玩视频），在对话里给出草案：核心玩法、1–3 个微创新、参考链接、最多 3 个待确认问题。
+2. 你确认后，技能写出正式提示词并跑自检。
+3. 你把提示词粘进 AI Studio。Gemini 按“开工流程”先给出主题故事、美术设定图、游戏名各 3 个方案并停下；你选定后，它再做完整游戏。
+
+**主提示词包含 9 节**：目标、平台与技术、核心循环、核心规则、微创新、参考资料、开工流程、自由发挥、首版不做。之后还有“第二轮：试玩修复”和“第三轮：上架打磨”两段。
+
+**规则要点**
+- 核心玩法尽量贴近原作，包括体验、节奏和数值感觉。
+- 平台不预设：粘贴前，操作员把“目标平台：【操作员填写…】”改成 H5 网页 / 原生 Android / 原生 iOS / 跨端；Gemini 研究参考产品的技术和后端后尽量沿用。AI Studio Build 目前能直接预览的只有网页和原生 Android。
+- 商业化：最终产品接入广告并提供“付费去除所有广告”，微创新不能削弱这两点；首版不接真实 SDK，但预留插屏、激励视频位置和付费去广告入口。
+- 提示词全部用中文；游戏界面文字按目标市场。
+
+**输出位置**
+- 有资料包：保存为资料包内的 `08-ai-studio-prompt.md`，不改动原有文件和 ZIP。
+- 没有资料包：保存到 `outputs/ai-studio-prompts/`。
+
+**自检**
+- 校验提示词：`python -B scripts/validate_ai_studio_prompt.py <文件> --competitor "<参考品名>"`（多个参考品就重复 `--competitor`）。显示 `OK` 即通过，否则逐行显示 `FAIL: …`。
+- 测试校验脚本本身：`python -B -m unittest discover -s scripts/tests`，结尾显示 `OK`。
+
+技能正本位于 [`.agents/skills/ai-studio-game-prompt/`](.agents/skills/ai-studio-game-prompt/SKILL.md)；设计见 [设计文档](docs/superpowers/specs/2026-11-17-ai-studio-game-prompt-design.md)，实测记录见 [试点记录](docs/ai-studio-prompt-pilots.md)。示例：[Rotate the Rings 复刻提示词](outputs/ai-studio-prompts/2026-11-17-rotate-the-rings.md)。
+
 ## 机器可读契约
 
 - [`signal-event.schema.json`](schemas/signal-event.schema.json)：热点、GitHub、搜索、流量和市场异常信号。
