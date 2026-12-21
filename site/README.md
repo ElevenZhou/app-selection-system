@@ -21,7 +21,11 @@
 - `/packages`：生产资料包
 - `/schedule`：开发排期
 - `/ingest`：报告入库
+- `/production`：游戏生产总览
+- `/game-registry`：入选手机游戏认领表与项目台账
+- `/knowledge`：游戏制作、验收和上架知识入口
 - `/api/reports`：报告读取与写入接口
+- `/api/game-registry`：游戏认领和状态更新接口
 
 ## 数据与发布原则
 
@@ -51,6 +55,8 @@ npm run build
 ## 配置
 
 `.openai/hosting.json` 只保存 Sites 项目标识和逻辑 D1/R2 绑定。Webhook 与其他运行密钥通过 Sites 环境变量管理，不进入 Git。
+
+游戏生产模块还需要配置 `GAME_REGISTRY_TOKEN`。每台制作电脑使用稳定的 `GAME_FACTORY_DEVICE_ID` 和 `GAME_FACTORY_AGENT_ID`，通过 `X-Game-Registry-Token` 调用认领接口。认领锁写入现有 D1 的 `game_registry` 表，飞书复用 `FEISHU_SELECTION_WEBHOOK_URL` 发送认领通知；飞书不可用时不阻塞认领。
 
 本地变量参考 `.env.example`，不得在 README、报告、资料包、日志或提交记录中填写真实密钥。
 
