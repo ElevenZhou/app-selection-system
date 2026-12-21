@@ -50,8 +50,8 @@ class ValidateTests(unittest.TestCase):
         self.assertTrue(has(validate(text, COMPETITORS), "fence"))
 
     def test_length_limit_counts_chinese_characters(self):
-        text = mutate("## 首版不做\n", "## 首版不做\n" + "字" * 3001 + "\n")
-        self.assertTrue(has(validate(text, COMPETITORS), "3000"))
+        text = mutate("## 首版不做\n", "## 首版不做\n" + "字" * 5001 + "\n")
+        self.assertTrue(has(validate(text, COMPETITORS), "5000"))
 
     def test_descriptive_words_allowed(self):
         text = mutate("清空所有商品即过关。", "消除要流畅、有趣，等等。清空所有商品即过关。")
