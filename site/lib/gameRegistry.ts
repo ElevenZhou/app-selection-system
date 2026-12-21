@@ -12,6 +12,17 @@ export const GAME_REGISTRY_STATUSES = [
   "ABANDONED",
 ] as const;
 
+const ALLOWED_STATUS_TRANSITIONS: Record<GameRegistryStatus, readonly GameRegistryStatus[]> = {
+  CLAIMED: ["IN_PRODUCTION", "ABANDONED"],
+  IN_PRODUCTION: ["WAITING_FOR_QA", "ABANDONED"],
+  WAITING_FOR_QA: ["WAITING_FOR_HUMAN", "IN_PRODUCTION", "ABANDONED"],
+  WAITING_FOR_HUMAN: ["READY_FOR_PACKAGING", "IN_PRODUCTION", "WAITING_FOR_QA", "ABANDONED"],
+  READY_FOR_PACKAGING: ["RELEASE_SUBMITTED", "IN_PRODUCTION", "ABANDONED"],
+  RELEASE_SUBMITTED: ["PUBLISHED", "IN_PRODUCTION", "ABANDONED"],
+  PUBLISHED: ["ABANDONED"],
+  ABANDONED: ["CLAIMED"],
+};
+
 export type GameRegistryStatus = (typeof GAME_REGISTRY_STATUSES)[number];
 
 export type GameRegistryRecord = {
@@ -194,6 +205,23 @@ export async function updateGameRegistry(args: {
   const current = await db.prepare("SELECT * FROM game_registry WHERE candidate_id = ?").bind(args.candidateId).first<RegistryRow>();
   if (!current) throw new RegistryError("找不到认领记录", 404);
   if (current.device_id !== args.deviceId) throw new RegistryError(`该游戏由 ${current.device_id} 认领，不能由当前设备更新`, 409);
+
+  const currentStatus = current.status as GameRegistryStatus;
+  if (currentStatus !== args.status && !ALLOWED_STATUS_TRANSITIONS[currentStatus].includes(args.status)) {
+    throw new RegistryError(`不允许从 ${currentStatus} 直接变更为 ${args.status}，请按生产流程推进`, 409);
+  }
+  if (args.status === "WAITING_FOR_HUMAN" && !args.auditReportUrl && !current.audit_report_url) {
+    throw new RegistryError("进入人工检查前必须先提供验收报告链接", 400);
+  }
+  if (args.status === "READY_FOR_PACKAGING" && currentStatus !== "WAITING_FOR_HUMAN") {
+    throw new RegistryError("只有人工检查阶段的项目才能标记为可打包", 409);
+  }
+  if (args.status === "RELEASE_SUBMITTED" && currentStatus !== "READY_FOR_PACKAGING") {
+    throw new RegistryError("只有人工放行后的项目才能提交上架", 409);
+  }
+  if (args.status === "PUBLISHED" && currentStatus !== "RELEASE_SUBMITTED") {
+    throw new RegistryError("只有已提交上架的项目才能标记为已发布", 409);
+  }
 
   await db.prepare(`UPDATE game_registry SET
     status = ?, repository = COALESCE(?, repository), h5_url = COALESCE(?, h5_url),
