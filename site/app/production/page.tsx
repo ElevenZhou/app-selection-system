@@ -3,6 +3,7 @@ import { AppShell } from "../components/AppShell";
 import { listGameRegistry } from "../../lib/gameRegistry";
 
 export const metadata = { title: "游戏生产" };
+export const dynamic = "force-dynamic";
 
 const stages = [
   { key: "CLAIMED", label: "已认领", hint: "等待开始" },
@@ -67,7 +68,7 @@ export default async function ProductionPage() {
           {activeGames.length ? <div className="production-project-list">
             {activeGames.slice(0, 8).map((game) => <Link className="production-project" href="/game-registry" key={game.candidateId}>
               <span className={`production-dot production-dot-${(game.status ?? "open").toLowerCase()}`} />
-              <div><b>{game.titleZh || game.title}</b><small>{game.deviceId ?? "尚未认领"} · {statusLabel(game.status)}</small></div>
+              <div><b>{game.titleZh || game.title}</b><small>{game.deviceId ?? "尚未认领"} · {statusLabel(game.status)}{game.stage ? ` · ${game.stage}` : ""}</small></div>
               <strong>{game.route}</strong>
             </Link>)}
           </div> : <div className="production-empty"><strong>还没有生产中的项目</strong><span>先从游戏认领表领取一款入选游戏。</span><Link href="/game-registry">去认领游戏 →</Link></div>}

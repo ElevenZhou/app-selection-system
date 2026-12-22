@@ -6,6 +6,12 @@ interface Env {
   ASSETS: Fetcher;
   DB: D1Database;
   FEISHU_SELECTION_WEBHOOK_URL?: string;
+  GAME_REGISTRY_TOKEN?: string;
+  GAME_REGISTRY_TOKENS_JSON?: string;
+  GAME_HUMAN_REVIEW_TOKEN?: string;
+  GAME_PUBLISHING_TOKEN?: string;
+  SELECTION_WORKER_TOKEN?: string;
+  SELECTION_OPERATOR_EMAILS?: string;
   IMAGES: {
     input(stream: ReadableStream): {
       transform(options: Record<string, unknown>): {

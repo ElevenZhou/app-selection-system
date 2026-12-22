@@ -24,7 +24,14 @@ export default function SelectorPage() {
     const response = await fetch("/api/selection-requests");
     if (response.ok) setTasks((await response.json()).tasks ?? []);
   }
-  useEffect(() => { refreshTasks(); const timer = window.setInterval(refreshTasks, 5000); return () => window.clearInterval(timer); }, []);
+  useEffect(() => {
+    const initial = window.setTimeout(() => { void refreshTasks(); }, 0);
+    const timer = window.setInterval(() => { void refreshTasks(); }, 5000);
+    return () => {
+      window.clearTimeout(initial);
+      window.clearInterval(timer);
+    };
+  }, []);
 
   async function submit() {
     setBusy(true); setStatus("");

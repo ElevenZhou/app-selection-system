@@ -3,19 +3,20 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 test("finished site metadata replaces starter preview", async () => {
-  const [page, layout, shell, packageJson, hosting] = await Promise.all([
+  const [page, layout, shell, packageJson, viteConfig] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/components/AppShell.tsx", import.meta.url), "utf8"),
     readFile(new URL("../package.json", import.meta.url), "utf8"),
-    readFile(new URL("../.openai/hosting.json", import.meta.url), "utf8"),
+    readFile(new URL("../vite.config.ts", import.meta.url), "utf8"),
   ]);
   assert.match(page, /综合机会地图/);
   assert.match(shell, /APP PORTFOLIO/);
   assert.match(layout, /APP 选品驾驶舱/);
   assert.doesNotMatch(page, /SkeletonPreview|codex-preview/);
   assert.doesNotMatch(packageJson, /react-loading-skeleton/);
-  assert.match(hosting, /"d1": "DB"/);
+  assert.match(viteConfig, /hostingConfigPath/);
+  assert.match(viteConfig, /sites-plugin-local-fallback/);
 });
 
 test("dashboard exposes the decision surface and accessible next actions", async () => {
@@ -242,6 +243,9 @@ test("Feishu publishing is server-side, report-scoped, and idempotent", async ()
   assert.match(publisher, /candidate\.references/);
   assert.match(publisher, /生产资料包/);
   assert.match(publisher, /查看完整选品报告/);
+  assert.doesNotMatch(publisher, /buildAiStudioPrompt/);
+  assert.doesNotMatch(publisher, /默认开工提示词/);
+  assert.match(publisher, /新批量制作/);
   assert.doesNotMatch(button, /open-apis\/bot/);
   assert.match(route, /getChatGPTUser/);
   assert.match(button, /crypto\.randomUUID/);
@@ -263,4 +267,90 @@ test("selection launcher stays within supported tasks and creates a queued reque
   assert.match(route, /quantity < 1 \|\| quantity > 20/);
   assert.match(route, /status: "queued"/);
   assert.match(route, /selection_requests/);
+});
+
+test("game production is Codex-first and keeps release authority separate", async () => {
+  const [registry, route, workerAuth, worker, projectRoute, projectWorkspace, selectionUpdate, selectionClaim, selectionRequests, registryPage, productionPage, registryActions] = await Promise.all([
+    readFile(new URL("../lib/gameRegistry.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/api/game-registry/route.ts", import.meta.url), "utf8"),
+    readFile(new URL("../lib/worker-auth.ts", import.meta.url), "utf8"),
+    readFile(new URL("../scripts/selection-worker.mjs", import.meta.url), "utf8"),
+    readFile(new URL("../app/api/projects/[id]/route.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/projects/[id]/ProjectWorkspace.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/api/selection-requests/update/route.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/api/selection-requests/claim/route.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/api/selection-requests/route.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/game-registry/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/production/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/game-registry/GameRegistryActions.tsx", import.meta.url), "utf8"),
+  ]);
+  assert.match(registry, /args\.agentId\.trim\(\)\.toLowerCase\(\) !== "codex"/);
+  assert.match(registry, /WAITING_FOR_HUMAN: \["READY_FOR_PACKAGING", "ABANDONED"\]/);
+  assert.match(registry, /人工批准前资料不完整/);
+  assert.match(registry, /进入人工检查前资料不完整/);
+  assert.match(registry, /制作 Agent 不能更换已登记的游戏仓库/);
+  assert.match(registry, /status = 'ABANDONED'/);
+  assert.match(registry, /GAME_REGISTRY_TOKENS_JSON/);
+  assert.match(registry, /args\.status === "CLAIMED"/);
+  assert.match(registry, /publishingTransitions/);
+  assert.doesNotMatch(registry, /IN_PRODUCTION: \["IN_PRODUCTION"\]/);
+  assert.match(registry, /validatePublicUrl/);
+  assert.match(registry, /WHERE candidate_id = \? AND status = \?/g);
+  assert.match(registry, /normalizeGameRepository/);
+  assert.match(registry, /validateDeliveryLinks/);
+  assert.match(registry, /GitHub Pages 地址/);
+  assert.match(registry, /项目状态刚刚被其他操作更新/);
+  assert.match(registry, /曾被候选 .* 放弃，请重新使用原候选认领/);
+  assert.match(registry, /已经创建过游戏仓库，放弃后不能复用同一候选重开/);
+  assert.match(registry, /ensureRegistryColumn/);
+  assert.match(registry, /h5\.protocol !== "https:"/);
+  assert.match(registry, /audit\.protocol !== "https:"/);
+  assert.match(registry, /claimedCandidate\?\.references/);
+  assert.match(registry, /return `ref:\$\{reference\}`/);
+  assert.match(registry, /if \(args\.decision === "ABANDON"\)/);
+  assert.match(registry, /上架流程只支持新批量 Codex 生产记录/);
+  assert.match(registry, /assertPublishedRepositoryEvidence/);
+  assert.match(registry, /REQUIRED_PUBLISHED_FILES/);
+  assert.match(registry, /git\/trees\/main\?recursive=1/);
+  assert.match(registry, /游戏仓库 main 缺少发布完成证据/);
+  assert.match(registry, /raw\.githubusercontent\.com/);
+  assert.match(registry, /external_delivery_allowed !== true/);
+  assert.match(registry, /training_allowed !== true/);
+  assert.match(registry, /production_system_commit/);
+  assert.match(registry, /delivery_commit/);
+  assert.match(registry, /assertOnlyReleaseEvidenceChanged/);
+  assert.match(registry, /人工验收后禁止修改游戏代码、素材或配置/);
+  assert.match(registry, /assertDeliveryCommitIsCurrent/);
+  assert.match(registry, /delivery_commit/);
+  assert.match(registry, /compare\/\$\{commit\}\.\.\.main/);
+  assert.match(registry, /PUBLISHED: \[\]/);
+  assert.match(registry, /metadata\.candidate_id !== candidateId/);
+  assert.match(registry, /state\.status !== "published"/);
+  assert.match(registry, /state\.publication_status !== releaseStatus/);
+  assert.match(registry, /missingScores/);
+  assert.match(registry, /calculatedAverage/);
+  assert.match(registry, /H5 地址无法访问/);
+  assert.match(registry, /项目正在等待人工检查/);
+  assert.match(route, /isRegistryTokenValid\(request, deviceId\)/);
+  assert.match(route, /device_id/);
+  assert.match(route, /action === "human-review"/);
+  assert.match(route, /action === "publishing-update"/);
+  assert.match(route, /上架状态只能是 IN_PRODUCTION、RELEASE_SUBMITTED 或 PUBLISHED/);
+  assert.match(workerAuth, /X-Selection-Worker-Token/);
+  assert.match(worker, /X-Selection-Worker-Token/);
+  assert.match(projectRoute, /历史制作档案只读/);
+  assert.match(projectWorkspace, /HISTORICAL PROMPT/);
+  assert.match(selectionUpdate, /status = 'processing'/);
+  assert.match(selectionClaim, /isSelectionWorkerTokenValid/);
+  assert.match(selectionClaim, /-6 hours/);
+  assert.match(registry, /Muse 反馈平台问题，等待 Codex 修复/);
+  assert.doesNotMatch(registryPage, /requireChatGPTUser\("\/game-registry"\)/);
+  assert.doesNotMatch(productionPage, /requireChatGPTUser\("\/production"\)/);
+  assert.match(registryActions, /action: "APPROVE" \| "RETURN"/);
+  assert.match(registryPage, /const canReview = Boolean\(user && isSelectionOperator\(user\.email\)\)/);
+  assert.match(registryPage, /canReview && game\.status === "WAITING_FOR_HUMAN"/);
+  assert.match(productionPage, /const unclaimed = games\.filter\(\(game\) => !game\.status \|\| game\.status === "ABANDONED"\)/);
+  assert.match(route, /isSelectionOperator\(user\.email\)/);
+  assert.match(workerAuth, /configured\.length > 0/);
+  assert.match(selectionRequests, /没有查看选品任务的权限/);
 });
