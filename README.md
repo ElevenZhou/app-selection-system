@@ -232,14 +232,16 @@ outputs/scouting/YYYY-MM-DD-方向/
 
 完整规则见 [随时选品侦察技能使用与接入规范](docs/06-随时选品侦察技能使用与接入规范.md)。
 
-## AI Studio 游戏复刻提示词
+## 历史兼容：AI Studio 游戏复刻提示词
 
-选中一个游戏后，可用项目内技能 `ai-studio-game-prompt` 生成一份可直接粘贴进 Google AI Studio（Build 模式）的复刻与微创新提示词。按需单独触发，不在选品时批量生成。
+> 新批量游戏不再使用 Google AI Studio 制作。新项目统一由 Codex 在独立游戏仓库中生成 GDD、制作 H5、运行验证并保存过程记录。下面的内容只用于回看和维护旧项目，不能作为新项目的开工入口。
+
+选中一个历史项目后，可用项目内技能 `ai-studio-game-prompt` 生成一份可直接粘贴进 Google AI Studio（Build 模式）的复刻与微创新提示词。按需单独触发，不在选品时批量生成。新批量项目不要调用这个 Skill。
 
 ```text
 Claude Code：/ai-studio-game-prompt Calm Sort
 Codex：      $ai-studio-game-prompt Calm Sort
-也可以直接说：给 Calm Sort 生成 AI Studio 提示词
+也可以直接说：给 Calm Sort 生成历史 AI Studio 提示词
 ```
 
 它的价值是给 Gemini 一个**相对完整的第一次输入**：提示词只写方向和底线，其余交给 Gemini 自由发挥。
@@ -271,6 +273,8 @@ Codex：      $ai-studio-game-prompt Calm Sort
 - 测试校验脚本本身：`python -B -m unittest discover -s scripts/tests`，结尾显示 `OK`。
 
 技能正本位于 [`.agents/skills/ai-studio-game-prompt/`](.agents/skills/ai-studio-game-prompt/SKILL.md)；设计见 [设计文档](docs/superpowers/specs/2026-11-17-ai-studio-game-prompt-design.md)，实测记录见 [试点记录](docs/ai-studio-prompt-pilots.md)。示例：[Rotate the Rings 复刻提示词](outputs/ai-studio-prompts/2026-11-17-rotate-the-rings.md)。
+
+新批量游戏的唯一生产入口是 `game-production-system` 的 `game-production` Skill；选品系统只负责提供入选候选、认领锁和生产状态，不负责替代 Codex 制作游戏。
 
 ## 机器可读契约
 

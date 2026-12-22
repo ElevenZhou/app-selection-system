@@ -1,7 +1,23 @@
 import vinext from "vinext";
 import { defineConfig } from "vite";
-import hostingConfig from "./.openai/hosting.json";
-import { sites } from "./build/sites-vite-plugin";
+import { existsSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+const hostingConfigPath = fileURLToPath(new URL("./.openai/hosting.json", import.meta.url));
+const hostingConfig = existsSync(hostingConfigPath)
+  ? JSON.parse(readFileSync(hostingConfigPath, "utf8")) as { d1?: string; r2?: string }
+  : {};
+
+const generatedSitesModule = "./build/sites-vite-plugin";
+
+async function loadSitesPlugin() {
+  const generatedPath = fileURLToPath(new URL(generatedSitesModule, import.meta.url));
+  if (existsSync(generatedPath)) {
+    const generatedPlugin = await import(generatedSitesModule) as { sites?: () => unknown };
+    if (typeof generatedPlugin.sites === "function") return generatedPlugin.sites;
+  }
+  return () => ({ name: "sites-plugin-local-fallback" });
+}
 
 const SITE_CREATOR_PLACEHOLDER_DATABASE_ID =
   "00000000-0000-4000-8000-000000000000";
@@ -42,6 +58,7 @@ export default defineConfig(async () => {
 
   // Wrangler snapshots its log path while the Cloudflare plugin is imported.
   const { cloudflare } = await import("@cloudflare/vite-plugin");
+  const sites = await loadSitesPlugin();
 
   return {
     server: isCodexSeatbeltSandbox

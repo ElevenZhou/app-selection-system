@@ -1,10 +1,19 @@
 import { NextResponse } from "next/server";
 import { env } from "cloudflare:workers";
+import { getChatGPTUser } from "../../chatgpt-auth";
+import { isSelectionOperator } from "../../../lib/worker-auth";
 
 const MODES = new Set(["broad", "directed", "gameplay-hunt", "competitor-expand", "pain-mine", "refresh"]);
 
 export async function POST(request: Request) {
+  const user = await getChatGPTUser();
+  if (!user) {
+    return NextResponse.json({ error: "请先登录后再创建选品任务" }, { status: 401 });
+  }
   try {
+    if (!isSelectionOperator(user.email)) {
+      return NextResponse.json({ error: "当前账号没有创建选品任务的权限" }, { status: 403 });
+    }
     const body = await request.json() as { mode?: unknown; quantity?: unknown; request?: unknown };
     const mode = typeof body.mode === "string" ? body.mode : "";
     const quantity = Number(body.quantity);
@@ -35,6 +44,13 @@ export async function POST(request: Request) {
 }
 
 export async function GET(request: Request) {
+  const user = await getChatGPTUser();
+  if (!user) {
+    return NextResponse.json({ error: "请先登录后再查看选品任务" }, { status: 401 });
+  }
+  if (!isSelectionOperator(user.email)) {
+    return NextResponse.json({ error: "当前账号没有查看选品任务的权限" }, { status: 403 });
+  }
   if (!env.DB) return NextResponse.json({ error: "任务队列尚未连接" }, { status: 500 });
   const id = new URL(request.url).searchParams.get("id");
   if (!id) {
